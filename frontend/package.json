@@ -1,0 +1,12 @@
+{
+  "name": "xiaolan-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小蓝书知识分享平台前端",
+  "scripts": {
+    "dev:web": "pnpm --filter @xiaolan/web dev",
+    "dev:admin": "pnpm --filter @xiaolan/admin dev",
+    "build:web": "pnpm --filter @xiaolan/web build",
+    "build:admin": "pnpm --filter @xiaolan/admin build"
+  }
+}

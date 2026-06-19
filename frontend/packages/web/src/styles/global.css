@@ -1,0 +1,116 @@
+/* ═══════════════════════════════════════
+   小蓝书 全局样式 — 专业沉稳风格
+   ═══════════════════════════════════════ */
+
+/* ---- Reset & Base ---- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f8f9fa;
+  color: #2c3e50;
+  font-size: 15px;
+  line-height: 1.6;
+  touch-action: manipulation;
+}
+
+#app {
+  height: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ---- 排版层级 ---- */
+/* 大标题: 22px/700, 标题: 17px/600, 正文: 15px/400, 辅助: 13px/#888, 标签: 11px/#aaa */
+
+/* ---- Element Plus 主题变量 ---- */
+:root {
+  --el-color-primary: #2c3e50;
+  --el-color-primary-light-3: #54657a;
+  --el-color-primary-light-5: #7b8ca3;
+  --el-color-primary-light-7: #a9b8cc;
+  --el-color-primary-light-9: #d8e0e8;
+  --el-color-success: #27ae60;
+  --el-color-warning: #e67e22;
+  --el-color-danger: #c0392b;
+  --el-border-radius-base: 8px;
+  --el-font-size-base: 15px;
+  --el-bg-color: #fff;
+  --el-bg-color-page: #f8f9fa;
+  --el-border-color: #e8ecf0;
+  --el-box-shadow-light: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  html { font-size: 14px; }
+}
+
+/* ---- 滚动条 ---- */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: #c8ccd0; border-radius: 2px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---- 过渡动画 ---- */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: all 0.3s ease;
+}
+.slide-up-enter-from {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* ---- 全局微交互 ---- */
+.el-button {
+  transition: all 0.2s ease;
+}
+.el-button:active {
+  transform: scale(0.97);
+}
+
+.el-card {
+  border-radius: 12px !important;
+  border: 1px solid #e8ecf0 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+}
+
+.el-message {
+  z-index: 9999 !important;
+  border-radius: 10px !important;
+}
+
+/* 安全区 */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}

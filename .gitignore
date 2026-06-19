@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build
+dist/
+.vite/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+.pids/
+
+# Database (local)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Uploads (local dev)
+uploads/*
+!uploads/.gitkeep
+
+# Vercel
+.vercel

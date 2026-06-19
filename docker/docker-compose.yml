@@ -1,0 +1,70 @@
+version: '3.8'
+
+# =============================================================
+#  小蓝书知识分享平台 — Docker Compose 生产部署
+# =============================================================
+#  启动:  docker compose up -d
+#  停止:  docker compose down
+#  日志:  docker compose logs -f backend
+# =============================================================
+
+services:
+  # ========================
+  #  Node.js 后端 (Express + SQLite)
+  # ========================
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: xiaolan-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-xiaolan-platform-secret-change-me}
+      DB_PATH: /app/data/xiaolan.db
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      # SQLite 数据库持久化
+      - backend-data:/app/data
+      # 上传文件持久化
+      - uploads-data:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:8080/api/health',r=>{process.exit(r.statusCode===200?0:1)})"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ========================
+  #  Nginx 前端 + 反向代理
+  # ========================
+  frontend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.frontend
+    container_name: xiaolan-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # ========================
+  #  Redis 缓存 (可选，MVP 阶段可用 node-cache 代替)
+  # ========================
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: xiaolan-redis
+  #   restart: unless-stopped
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+
+volumes:
+  backend-data:
+  uploads-data:
+  # redis-data:

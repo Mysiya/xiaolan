@@ -1,0 +1,5 @@
+node_modules
+.pids
+*.log
+.env
+.DS_Store

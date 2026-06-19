@@ -1,0 +1,37 @@
+# ---- 小蓝书前端 Dockerfile（多阶段构建） ----
+# 构建上下文: 项目根目录
+
+# ====== Stage 1: 用户端构建 ======
+FROM node:20-alpine AS web-builder
+WORKDIR /app
+COPY frontend/package.json frontend/pnpm-workspace.yaml ./
+COPY frontend/packages/web/package.json packages/web/
+RUN npm install -g pnpm && pnpm install --frozen-lockfile
+COPY frontend/packages/web packages/web
+RUN pnpm --filter @xiaolan/web build
+
+# ====== Stage 2: 管理后台构建 ======
+FROM node:20-alpine AS admin-builder
+WORKDIR /app
+COPY frontend/package.json frontend/pnpm-workspace.yaml ./
+COPY frontend/packages/admin/package.json packages/admin/
+RUN npm install -g pnpm && pnpm install --frozen-lockfile
+COPY frontend/packages/admin packages/admin
+RUN pnpm --filter @xiaolan/admin build
+
+# ====== Stage 3: Nginx 运行时 ======
+FROM nginx:alpine
+# 用户端
+COPY --from=web-builder /app/packages/web/dist /usr/share/nginx/html/web
+# 管理后台
+COPY --from=admin-builder /app/packages/admin/dist /usr/share/nginx/html/admin
+# 静态首页（重定向）
+RUN echo '<html><body style="font-family:sans-serif;text-align:center;padding-top:40vh">' \
+  '<h2>小蓝书知识分享平台</h2>' \
+  '<a href="/web">用户端</a> &nbsp;|&nbsp; <a href="/admin">管理后台</a>' \
+  '</body></html>' > /usr/share/nginx/html/index.html
+
+COPY docker/nginx/nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

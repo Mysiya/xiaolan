@@ -1,0 +1,63 @@
+const { getDb } = require('../database');
+
+async function create(userId, data) {
+  const db = getDb();
+  await db.prepare(`INSERT INTO t_note (user_id, title, content, images, tags, location, privacy, status, published_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 1, datetime('now','localtime'))`)
+    .run(userId, data.title || '', data.content || '', JSON.stringify(data.images || []), JSON.stringify(data.tags || []), data.location || '', data.privacy || 1);
+  if (data.draftId) await db.prepare('DELETE FROM t_note_draft WHERE id = ? AND user_id = ?').run(data.draftId, userId);
+  await db.prepare('UPDATE t_user SET note_count = note_count + 1 WHERE id = ?').run(userId);
+  return await db.prepare('SELECT * FROM t_note WHERE id = (SELECT last_insert_rowid())').get();
+}
+
+async function update(userId, noteId, data) {
+  const db = getDb();
+  const note = await db.prepare('SELECT * FROM t_note WHERE id = ? AND status != 5').get(noteId);
+  if (!note) throw { code: 404, message: '笔记不存在' };
+  if (note.user_id !== userId) throw { code: 403, message: '无权编辑此笔记' };
+  const map = { title: 'title', content: 'content', location: 'location', privacy: 'privacy' };
+  for (const [k, v] of Object.entries(data)) {
+    if (k === 'images') await db.prepare("UPDATE t_note SET images = ?, updated_at = datetime('now','localtime') WHERE id = ?").run(JSON.stringify(v), noteId);
+    else if (k === 'tags') await db.prepare("UPDATE t_note SET tags = ?, updated_at = datetime('now','localtime') WHERE id = ?").run(JSON.stringify(v), noteId);
+    else if (map[k]) await db.prepare(`UPDATE t_note SET ${map[k]} = ?, updated_at = datetime('now','localtime') WHERE id = ?`).run(v, noteId);
+  }
+}
+
+async function remove(userId, noteId) {
+  const db = getDb();
+  const note = await db.prepare('SELECT * FROM t_note WHERE id = ? AND status != 5').get(noteId);
+  if (!note) throw { code: 404, message: '笔记不存在' };
+  if (note.user_id !== userId) throw { code: 403, message: '无权删除此笔记' };
+  await db.prepare("UPDATE t_note SET status = 5, updated_at = datetime('now','localtime') WHERE id = ?").run(noteId);
+}
+
+async function getDetail(noteId) {
+  const db = getDb();
+  const note = await db.prepare('SELECT * FROM t_note WHERE id = ? AND status != 5').get(noteId);
+  if (!note) throw { code: 404, message: '笔记不存在' };
+  await db.prepare('UPDATE t_note SET view_count = view_count + 1 WHERE id = ?').run(noteId);
+  const author = await db.prepare('SELECT id, username, avatar_url FROM t_user WHERE id = ?').get(note.user_id);
+  return { ...note, images: JSON.parse(note.images || '[]'), tags: JSON.parse(note.tags || '[]'), authorName: author?.username || '未知用户', authorAvatar: author?.avatar_url || null };
+}
+
+async function getDrafts(userId, page, size) {
+  const db = getDb();
+  const offset = (page - 1) * size;
+  const total = (await db.prepare('SELECT COUNT(*) as count FROM t_note_draft WHERE user_id = ?').get(userId)).count;
+  const rows = await db.prepare("SELECT * FROM t_note_draft WHERE user_id = ? ORDER BY updated_at DESC LIMIT ? OFFSET ?").all(userId, size, offset);
+  return { total, page, size, records: rows };
+}
+
+async function saveDraft(userId, data) {
+  const db = getDb();
+  if (data.draftId) {
+    await db.prepare("UPDATE t_note_draft SET title=?, content=?, images=?, tags=?, location=?, updated_at=datetime('now','localtime') WHERE id=? AND user_id=?")
+      .run(data.title || '', data.content || '', JSON.stringify(data.images || []), JSON.stringify(data.tags || []), data.location || '', data.draftId, userId);
+    return await db.prepare('SELECT * FROM t_note_draft WHERE id = ?').get(data.draftId);
+  }
+  await db.prepare("INSERT INTO t_note_draft (user_id, title, content, images, tags, location) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(userId, data.title || '', data.content || '', JSON.stringify(data.images || []), JSON.stringify(data.tags || []), data.location || '');
+  return await db.prepare('SELECT * FROM t_note_draft WHERE id = (SELECT last_insert_rowid())').get();
+}
+
+module.exports = { create, update, remove, getDetail, getDrafts, saveDraft };
