@@ -11,6 +11,7 @@ export default defineConfig({
     AutoImport({ resolvers: [ElementPlusResolver()], imports: ['vue', 'vue-router', 'pinia'] }),
     Components({ resolvers: [ElementPlusResolver()] }),
   ],
+  base: '/admin/',
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   server: { port: 5174, proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: true }, '/files': { target: 'http://localhost:8080', changeOrigin: true } } },
 })

@@ -1,17 +1,18 @@
 {
   "version": 2,
-  "buildCommand": "cd frontend && pnpm install && cd packages/web && npx vite build",
+  "buildCommand": "cd frontend/packages/web && npm install --include=dev && ./node_modules/.bin/vite build && cd ../admin && npm install --include=dev && ./node_modules/.bin/vite build && cp -r dist ../web/dist/admin",
   "outputDirectory": "frontend/packages/web/dist",
   "installCommand": "echo 'skip root install'",
   "functions": {
     "api/index.js": {
       "memory": 512,
       "maxDuration": 10,
-      "includeFiles": "backend/**"
+      "includeFiles": "api/_src/**"
     }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/admin/(.*)", "destination": "/admin/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
