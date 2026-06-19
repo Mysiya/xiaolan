@@ -1,6 +1,6 @@
 const { getDb } = require('../database');
 
-function uRow(u) { return { id: u.id, phone: u.phone, username: u.username, avatarUrl: u.avatar_url, bio: u.bio, gender: u.gender, location: u.location, followerCount: u.follower_count, followingCount: u.following_count, noteCount: u.note_count, totalLikes: u.total_likes, createdAt: u.created_at }; }
+function uRow(u) { return { id: u.id, phone: u.phone, username: u.username, avatarUrl: u.avatar_url ? `/api/user/avatar/${u.id}` : null, bio: u.bio, gender: u.gender, location: u.location, followerCount: u.follower_count, followingCount: u.following_count, noteCount: u.note_count, totalLikes: u.total_likes, createdAt: u.created_at }; }
 
 async function getProfile(userId) { const db = getDb(); const u = await db.prepare('SELECT * FROM t_user WHERE id = ?').get(userId); if (!u) throw { code: 404, message: '用户不存在' }; return uRow(u); }
 

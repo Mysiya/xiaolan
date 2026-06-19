@@ -72,7 +72,8 @@ function buildLoginResponse(user) {
   return {
     token, refreshToken: rt,
     user: {
-      id: user.id, phone: user.phone, username: user.username, avatarUrl: user.avatar_url,
+      id: user.id, phone: user.phone, username: user.username,
+      avatarUrl: user.avatar_url ? `/api/user/avatar/${user.id}` : null,
       bio: user.bio, gender: user.gender, location: user.location,
       followerCount: user.follower_count, followingCount: user.following_count,
       noteCount: user.note_count, totalLikes: user.total_likes,

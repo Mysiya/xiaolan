@@ -37,7 +37,7 @@ async function getDetail(noteId) {
   if (!note) throw { code: 404, message: '笔记不存在' };
   await db.prepare('UPDATE t_note SET view_count = view_count + 1 WHERE id = ?').run(noteId);
   const author = await db.prepare('SELECT id, username, avatar_url FROM t_user WHERE id = ?').get(note.user_id);
-  return { ...note, images: JSON.parse(note.images || '[]'), tags: JSON.parse(note.tags || '[]'), authorName: author?.username || '未知用户', authorAvatar: author?.avatar_url || null };
+  return { ...note, images: JSON.parse(note.images || '[]'), tags: JSON.parse(note.tags || '[]'), authorName: author?.username || '未知用户', authorAvatar: author?.avatar_url ? `/api/user/avatar/${author.id}` : null };
 }
 
 async function getDrafts(userId, page, size) {

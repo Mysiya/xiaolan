@@ -5,16 +5,9 @@ const path = require('path');
 const { authRequired } = require('../middleware/auth');
 const userService = require('../services/user');
 
-// 头像上传配置
-const avatarStorage = multer.diskStorage({
-  destination: path.join(__dirname, '..', '..', 'uploads', 'avatars'),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `avatar-${req.userId}-${Date.now()}${ext}`);
-  },
-});
+// 头像上传配置（内存存储 → base64 存 DB，兼容 Vercel）
 const avatarUpload = multer({
-  storage: avatarStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
   fileFilter: (req, file, cb) => {
     if (!file.mimetype.startsWith('image/')) {
@@ -64,15 +57,44 @@ router.post('/blacklist/:id', authRequired, async (req, res) => {
   catch (e) { res.status(e.code || 500).json({ code: e.code || 500, message: e.message, data: null }); }
 });
 
-// 头像上传
+// 头像上传（base64 存入数据库）
 router.post('/upload-avatar', authRequired, avatarUpload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ code: 400, message: '请选择文件', data: null });
-    const url = `/files/avatars/${req.file.filename}`;
-    await userService.updateProfile(req.userId, { avatarUrl: url });
-    res.json({ code: 200, message: 'success', data: { url } });
+    const b64 = req.file.buffer.toString('base64');
+    const dataUrl = `data:${req.file.mimetype};base64,${b64}`;
+    await userService.updateProfile(req.userId, { avatarUrl: dataUrl });
+    res.json({ code: 200, message: 'success', data: { url: `/api/user/avatar/${req.userId}` } });
   } catch (e) {
     res.status(e.code || 500).json({ code: e.code || 500, message: e.message, data: null });
+  }
+});
+
+// 获取头像（从 DB 读取）
+router.get('/avatar/:id', async (req, res) => {
+  try {
+    const { getDb } = require('../database');
+    const db = getDb();
+    const user = await db.prepare('SELECT avatar_url FROM t_user WHERE id = ?').get(Number(req.params.id));
+    if (!user || !user.avatar_url) {
+      const blankPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' });
+      return res.end(blankPng);
+    }
+    const avatar = user.avatar_url;
+    if (avatar.startsWith('data:')) {
+      const mime = avatar.match(/^data:(image\/\w+);base64,/);
+      const b64 = avatar.split(',')[1];
+      if (b64) {
+        const img = Buffer.from(b64, 'base64');
+        res.writeHead(200, { 'Content-Type': mime ? mime[1] : 'image/png', 'Cache-Control': 'public, max-age=86400' });
+        return res.end(img);
+      }
+    }
+    res.writeHead(302, { Location: avatar });
+    res.end();
+  } catch (e) {
+    res.status(500).json({ code: 500, message: e.message, data: null });
   }
 });
 
