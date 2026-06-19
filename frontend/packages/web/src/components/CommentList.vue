@@ -39,8 +39,10 @@ const comments = ref<any[]>([])
 const replyTo = ref<{ commentId: number; userId: number; username: string } | null>(null)
 
 async function fetchComments() {
-  // 通过笔记详情获取评论（简化方案）
-  // 实际应从独立 API 获取
+  try {
+    const res = await interactionApi.getComments(props.noteId)
+    comments.value = res.data?.records || []
+  } catch { /* ignore */ }
 }
 
 async function submitComment() {
@@ -55,6 +57,8 @@ async function submitComment() {
     commentText.value = ''
     replyTo.value = null
     ElMessage.success('评论成功')
+    // 重新加载评论
+    await fetchComments()
   } catch { /* ignore */ }
 }
 

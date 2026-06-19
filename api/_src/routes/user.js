@@ -1,10 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const path = require('path');
 const { authRequired } = require('../middleware/auth');
 const userService = require('../services/user');
-const config = require('../config');
 
 // 头像上传配置（使用内存存储 → base64 存入数据库，兼容 Vercel 无状态环境）
 const avatarUpload = multer({
@@ -20,7 +18,7 @@ const avatarUpload = multer({
 });
 
 router.get('/profile/:id', async (req, res) => {
-  try { res.json({ code: 200, message: 'success', data: await userService.getProfile(Number(req.params.id)) }); }
+  try { res.json({ code: 200, message: 'success', data: await userService.getProfile(Number(req.params.id), req.userId) }); }
   catch (e) { res.status(e.code || 500).json({ code: e.code || 500, message: e.message, data: null }); }
 });
 

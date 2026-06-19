@@ -33,10 +33,24 @@ router.get('/collections', authRequired, async (req, res) => {
   } catch (e) { res.status(500).json({ code: 500, message: e.message, data: null }); }
 });
 
+router.get('/collections/:id/notes', async (req, res) => {
+  try {
+    const { page = 1, size = 20 } = req.query;
+    res.json({ code: 200, message: 'success', data: await interactionService.getCollectionNotes(Number(req.params.id), +page, +size) });
+  } catch (e) { res.status(500).json({ code: 500, message: e.message, data: null }); }
+});
+
 router.post('/collection', authRequired, async (req, res) => {
   try {
     const r = await interactionService.createCollection(req.userId, req.body.name, req.body.isPublic !== false);
     res.json({ code: 200, message: 'success', data: r });
+  } catch (e) { res.status(500).json({ code: 500, message: e.message, data: null }); }
+});
+
+router.get('/comments/:noteId', async (req, res) => {
+  try {
+    const { page = 1, size = 20 } = req.query;
+    res.json({ code: 200, message: 'success', data: await interactionService.getComments(Number(req.params.noteId), +page, +size) });
   } catch (e) { res.status(500).json({ code: 500, message: e.message, data: null }); }
 });
 

@@ -17,6 +17,10 @@ export const noteApi = {
     return request.get(`/note/${id}`)
   },
 
+  getDraft(id: number) {
+    return request.get(`/note/draft/${id}`)
+  },
+
   getDrafts(page = 1, size = 20) {
     return request.get('/note/drafts', { params: { page, size } })
   },

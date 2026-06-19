@@ -19,7 +19,7 @@ const avatarUpload = multer({
 });
 
 router.get('/profile/:id', async (req, res) => {
-  try { res.json({ code: 200, message: 'success', data: await userService.getProfile(Number(req.params.id)) }); }
+  try { res.json({ code: 200, message: 'success', data: await userService.getProfile(Number(req.params.id), req.userId) }); }
   catch (e) { res.status(e.code || 500).json({ code: e.code || 500, message: e.message, data: null }); }
 });
 

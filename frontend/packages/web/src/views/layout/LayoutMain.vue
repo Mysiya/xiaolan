@@ -54,7 +54,8 @@ const showTabBar = computed(() => route.meta.showTabBar !== false)
   display: flex;
   flex-direction: column;
   height: 100%;
-  max-width: 480px;
+  width: 100%;
+  max-width: 768px;
   margin: 0 auto;
   background: #fff;
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.04);
@@ -74,7 +75,7 @@ const showTabBar = computed(() => route.meta.showTabBar !== false)
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 480px;
+  max-width: 768px;
   height: 56px;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(12px);
@@ -85,6 +86,16 @@ const showTabBar = computed(() => route.meta.showTabBar !== false)
   justify-content: space-around;
   z-index: 100;
   padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* 大屏适配 */
+@media (min-width: 1024px) {
+  .layout-main {
+    max-width: 960px;
+  }
+  .tab-bar {
+    max-width: 960px;
+  }
 }
 
 .tab-item {

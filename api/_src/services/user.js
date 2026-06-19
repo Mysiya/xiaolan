@@ -2,7 +2,7 @@ const { getDb } = require('../database');
 
 function uRow(u) { return { id: u.id, phone: u.phone, username: u.username, avatarUrl: u.avatar_url ? `/api/user/avatar/${u.id}` : null, bio: u.bio, gender: u.gender, location: u.location, followerCount: u.follower_count, followingCount: u.following_count, noteCount: u.note_count, totalLikes: u.total_likes, createdAt: u.created_at }; }
 
-async function getProfile(userId) { const db = getDb(); const u = await db.prepare('SELECT * FROM t_user WHERE id = ?').get(userId); if (!u) throw { code: 404, message: '用户不存在' }; return uRow(u); }
+async function getProfile(userId, currentUserId) { const db = getDb(); const u = await db.prepare('SELECT * FROM t_user WHERE id = ?').get(userId); if (!u) throw { code: 404, message: '用户不存在' }; let isFollowed = false; if (currentUserId && currentUserId !== userId) { const followRow = await db.prepare('SELECT id FROM t_user_relation WHERE follower_id = ? AND followee_id = ? AND status = 1').get(currentUserId, userId); isFollowed = !!followRow; } return { ...uRow(u), isFollowed }; }
 
 async function updateProfile(userId, updates) {
   const db = getDb();

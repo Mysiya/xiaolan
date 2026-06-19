@@ -16,12 +16,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { interactionApi } from '@/api/interaction'
 import NoteCard from '@/components/NoteCard.vue'
 
+const route = useRoute()
 const notes = ref<any[]>([])
 
 function getColumnNotes(col: number) { return notes.value.filter((_, i) => i % 2 === col - 1) }
+
+onMounted(async () => {
+  try {
+    const res = await interactionApi.getCollectionNotes(Number(route.params.id))
+    notes.value = res.data?.records || []
+  } catch { /* ignore */ }
+})
 </script>
 
 <style scoped>

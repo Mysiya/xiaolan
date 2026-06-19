@@ -6,7 +6,7 @@
       <div style="width:40px"></div>
     </header>
     <div v-if="drafts.length === 0 && !loading" class="empty"><el-empty description="暂无草稿" /></div>
-    <div v-for="draft in drafts" :key="draft.id" class="draft-item" @click="$router.push(`/note/edit/${draft.id}`)">
+    <div v-for="draft in drafts" :key="draft.id" class="draft-item" @click="$router.push(`/note/edit/${draft.id}?from=draft`)">
       <div class="draft-info">
         <h4>{{ draft.title || '无标题' }}</h4>
         <p>{{ draft.content?.substring(0, 100) || '空内容' }}</p>

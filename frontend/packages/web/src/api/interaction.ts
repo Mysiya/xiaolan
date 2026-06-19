@@ -21,8 +21,16 @@ export const interactionApi = {
     return request.get('/interaction/collections', { params: { page, size } })
   },
 
+  getCollectionNotes(id: number, page = 1, size = 20) {
+    return request.get(`/interaction/collections/${id}/notes`, { params: { page, size } })
+  },
+
   createCollection(name: string, isPublic = true) {
     return request.post('/interaction/collection', { name, isPublic })
+  },
+
+  getComments(noteId: number, page = 1, size = 20) {
+    return request.get(`/interaction/comments/${noteId}`, { params: { page, size } })
   },
 
   addComment(data: { noteId: number; content: string; parentCommentId?: number; replyToUserId?: number }) {

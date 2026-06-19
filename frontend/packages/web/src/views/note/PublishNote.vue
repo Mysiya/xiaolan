@@ -2,7 +2,7 @@
   <div class="publish-note">
     <header class="publish-header">
       <el-button text @click="handleBack">取消</el-button>
-      <span class="header-title">{{ isEdit ? '编辑笔记' : '发布笔记' }}</span>
+      <span class="header-title">{{ isDraft ? '编辑草稿' : isEdit ? '编辑笔记' : '发布笔记' }}</span>
       <el-button type="primary" size="small" @click="publish" :loading="submitting" :disabled="!form.title.trim()">
         发布
       </el-button>
@@ -108,6 +108,7 @@ import { noteApi } from '@/api/note'
 const route = useRoute()
 const router = useRouter()
 const isEdit = ref(!!route.params.id)
+const isDraft = ref(route.query.from === 'draft')
 const submitting = ref(false)
 const newTag = ref('')
 const uploadingImages = ref(false)
@@ -177,7 +178,11 @@ async function publish() {
   }
   submitting.value = true
   try {
-    if (isEdit.value) {
+    if (isDraft.value) {
+      // 从草稿发布 → 创建新笔记并删除草稿
+      await noteApi.create({ ...form, draftId: Number(route.params.id) })
+      ElMessage.success('发布成功')
+    } else if (isEdit.value) {
       await noteApi.update(Number(route.params.id), form)
       ElMessage.success('已更新')
     } else {
@@ -195,10 +200,15 @@ async function publish() {
 onMounted(async () => {
   if (isEdit.value) {
     try {
-      const res = await noteApi.getDetail(Number(route.params.id))
-      Object.assign(form, res.data)
+      if (isDraft.value) {
+        const res = await noteApi.getDraft(Number(route.params.id))
+        Object.assign(form, res.data)
+      } else {
+        const res = await noteApi.getDetail(Number(route.params.id))
+        Object.assign(form, res.data)
+      }
     } catch {
-      ElMessage.error('加载笔记失败')
+      ElMessage.error(isDraft.value ? '加载草稿失败' : '加载笔记失败')
       router.back()
     }
   }
