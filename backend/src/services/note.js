@@ -2,12 +2,12 @@ const { getDb } = require('../database');
 
 async function create(userId, data) {
   const db = getDb();
-  await db.prepare(`INSERT INTO t_note (user_id, title, content, images, tags, location, privacy, status, published_at)
+  const result = await db.prepare(`INSERT INTO t_note (user_id, title, content, images, tags, location, privacy, status, published_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, 1, datetime('now','localtime'))`)
     .run(userId, data.title || '', data.content || '', JSON.stringify(data.images || []), JSON.stringify(data.tags || []), data.location || '', data.privacy || 1);
   if (data.draftId) await db.prepare('DELETE FROM t_note_draft WHERE id = ? AND user_id = ?').run(data.draftId, userId);
   await db.prepare('UPDATE t_user SET note_count = note_count + 1 WHERE id = ?').run(userId);
-  return await db.prepare('SELECT * FROM t_note WHERE id = (SELECT last_insert_rowid())').get();
+  return await db.prepare('SELECT * FROM t_note WHERE id = ?').get(result.lastInsertRowid);
 }
 
 async function update(userId, noteId, data) {
@@ -55,9 +55,9 @@ async function saveDraft(userId, data) {
       .run(data.title || '', data.content || '', JSON.stringify(data.images || []), JSON.stringify(data.tags || []), data.location || '', data.draftId, userId);
     return await db.prepare('SELECT * FROM t_note_draft WHERE id = ?').get(data.draftId);
   }
-  await db.prepare("INSERT INTO t_note_draft (user_id, title, content, images, tags, location) VALUES (?, ?, ?, ?, ?, ?)")
+  const result = await db.prepare("INSERT INTO t_note_draft (user_id, title, content, images, tags, location) VALUES (?, ?, ?, ?, ?, ?)")
     .run(userId, data.title || '', data.content || '', JSON.stringify(data.images || []), JSON.stringify(data.tags || []), data.location || '');
-  return await db.prepare('SELECT * FROM t_note_draft WHERE id = (SELECT last_insert_rowid())').get();
+  return await db.prepare('SELECT * FROM t_note_draft WHERE id = ?').get(result.lastInsertRowid);
 }
 
 module.exports = { create, update, remove, getDetail, getDrafts, saveDraft };

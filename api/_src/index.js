@@ -63,8 +63,14 @@ function createApp() {
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true }));
 
+  // 确保上传目录存在（Vercel /tmp 每次冷启动都会清空）
+  const fs = require('fs');
+  const uploadDir = config.upload.uploadDir;
+  if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+  if (!fs.existsSync(uploadDir + '/avatars')) fs.mkdirSync(uploadDir + '/avatars', { recursive: true });
+
   // 静态文件
-  app.use('/files', express.static(config.upload.uploadDir));
+  app.use('/files', express.static(uploadDir));
 
   // 鉴权中间件
   app.use('/api', authOptional);

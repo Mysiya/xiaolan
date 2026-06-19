@@ -26,8 +26,8 @@ async function loginByCode(phone, code) {
   let user = await db.prepare('SELECT * FROM t_user WHERE phone = ?').get(phone);
   if (!user) {
     const hash = bcrypt.hashSync(phone, 10);
-    await db.prepare("INSERT INTO t_user (phone, username, password_hash, status) VALUES (?, ?, ?, 1)").run(phone, '用户' + phone.slice(-4), hash);
-    user = await db.prepare('SELECT * FROM t_user WHERE id = (SELECT last_insert_rowid())').get();
+    const result = await db.prepare("INSERT INTO t_user (phone, username, password_hash, status) VALUES (?, ?, ?, 1)").run(phone, '用户' + phone.slice(-4), hash);
+    user = await db.prepare('SELECT * FROM t_user WHERE id = ?').get(result.lastInsertRowid);
   }
   if (user.status !== 1) throw { code: 403, message: '账号已被禁用' };
   return buildLoginResponse(user);
@@ -51,8 +51,8 @@ async function register(phone, code, username, password) {
   if (await db.prepare('SELECT id FROM t_user WHERE phone = ?').get(phone)) throw { code: 400, message: '该手机号已注册' };
   if (await db.prepare('SELECT id FROM t_user WHERE username = ?').get(username)) throw { code: 400, message: '该用户名已被占用' };
   const hash = bcrypt.hashSync(password, 10);
-  await db.prepare("INSERT INTO t_user (phone, username, password_hash, status) VALUES (?, ?, ?, 1)").run(phone, username, hash);
-  const user = await db.prepare('SELECT * FROM t_user WHERE id = (SELECT last_insert_rowid())').get();
+  const result = await db.prepare("INSERT INTO t_user (phone, username, password_hash, status) VALUES (?, ?, ?, 1)").run(phone, username, hash);
+  const user = await db.prepare('SELECT * FROM t_user WHERE id = ?').get(result.lastInsertRowid);
   return buildLoginResponse(user);
 }
 
